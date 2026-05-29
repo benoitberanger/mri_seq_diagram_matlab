@@ -4,6 +4,12 @@
 *.fig
 *.mat
 
+# images
+*.svg
+*.png
+*.jpg
+!/example_figures/*
+
 # specific
 /test
 

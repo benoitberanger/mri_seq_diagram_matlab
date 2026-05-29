@@ -6,8 +6,9 @@ classdef block < mrisd.element
         color = struct % need to overload it (since its abstract)
 
         % block stuff
-        epi  struct = struct('n_pe', 9);
-        diff struct = struct('n_pe', 9, 'n_diff', 16);
+        epi      struct = struct('n_pe'   , 9);
+        diff     struct = struct('n_pe'   , 9, 'n_diff', 16);
+        rf_pulse struct = struct('n_pulse', 3, 'n_dot' ,  3);
 
     end % properties
 
@@ -25,6 +26,8 @@ classdef block < mrisd.element
                     self.update_epi_elements();
                 case mrisd.block_type.diff
                     self.update_diff_elements();
+                case mrisd.block_type.rf_pulse
+                    self.update_rf_pulse_elements();
             end
         end % function
 
@@ -34,6 +37,8 @@ classdef block < mrisd.element
                     self.generate_epi_block();
                 case mrisd.block_type.diff
                     self.generate_diff_block();
+                case mrisd.block_type.rf_pulse
+                    self.generate_rf_pulse_block();
             end
         end % function
 
@@ -49,6 +54,8 @@ classdef block < mrisd.element
                 case mrisd.block_type.epi
                     self.type = value;
                 case mrisd.block_type.diff
+                    self.type = value;
+                case mrisd.block_type.rf_pulse
                     self.type = value;
                 otherwise
                     error('block %s does not exist', value)
@@ -162,6 +169,47 @@ classdef block < mrisd.element
         end % function
 
         %------------------------------------------------------------------
+        % block functions : rf_pulse
+
+        function generate_rf_pulse_block(self)
+            for i_pulse = 1 : self.rf_pulse.n_pulse
+                obj = self.add_rf_pulse(sprintf('RF_block_pulse_%d', i_pulse));
+                obj.type = 'gaussian';
+                obj.color = 'blue';
+            end
+            for i_dot = 1 : self.rf_pulse.n_dot
+                obj = self.add_rf_pulse(sprintf('RF_block_dot_%d', i_dot));
+                obj.type = '.';
+                obj.color = 'black';
+                obj.n_points = 1;
+                obj.magnitude = 0.5;
+            end
+        end % end
+
+        function update_rf_pulse_elements(self)
+            if self.rf_pulse.n_dot > 0
+                pulse_duration = self.duration /  (self.rf_pulse.n_pulse+1);
+            else
+                pulse_duration = self.duration /   self.rf_pulse.n_pulse;
+            end
+            onset = self.onset;
+            for i_pulse = 1 : self.rf_pulse.n_pulse
+                if self.rf_pulse.n_dot > 0 && i_pulse == self.rf_pulse.n_pulse
+                    onset = onset + pulse_duration/(self.rf_pulse.n_dot+1);
+                    for i_dot = 1 : self.rf_pulse.n_dot
+                        Dot_i = self.get_elem(sprintf('RF_block_dot_%d', i_dot));
+                        Dot_i.set_onset_and_duration(onset, 0);
+                        onset = onset + pulse_duration/(self.rf_pulse.n_dot+1);
+                    end
+                end
+                RF_i = self.get_elem(sprintf('RF_block_pulse_%d', i_pulse));
+                RF_i.set_onset_and_duration(onset, pulse_duration);
+                onset = onset + pulse_duration;
+            end
+
+        end % function
+
+        %------------------------------------------------------------------
         % commun methods
 
         function obj = add_gradient_slice_selection(self, name)
@@ -181,6 +229,9 @@ classdef block < mrisd.element
         end % function
         function obj = add_echo(self, name)
             obj      = self.add_element('mrisd.echo', name);
+        end % function
+        function obj = add_rf_pulse(self, name)
+            obj      = self.add_element('mrisd.rf_pulse', name);
         end % function
 
         function obj = add_element(self, type, name)

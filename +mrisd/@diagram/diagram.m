@@ -61,6 +61,10 @@ classdef diagram < handle
             obj      = self.add_block('mrisd.block', name);
             obj.type = mrisd.block_type.diff;
         end % function
+        function obj = add_block_rf_pulse(self, name)
+            obj      = self.add_block('mrisd.block', name);
+            obj.type = mrisd.block_type.rf_pulse;
+        end % function
 
         %------------------------------------------------------------------
         function obj = add_adc(self, name)
@@ -151,14 +155,23 @@ classdef diagram < handle
                                     T = (2*t / 1) - 1;
                                     beta = asech(0.01);
                                     y = sech(beta * T);
+                                case 'gaussian'
+                                    t = linspace(-1, 1, obj.n_points);
+                                    sigma = 2/7.734;
+                                    y = exp(-t.^2/(2*sigma^2));
+                                case '.'
+                                    y = ones(size(x));
                                 otherwise
                                     error('RF type')
                             end
 
-                            plot( ax(a), ...
+                            p = plot( ax(a), ...
                                 x, ...
                                 y*obj.magnitude,...
-                                'Color',obj.color, 'LineWidth',self.linewidth)
+                                'Color',obj.color, 'LineWidth',self.linewidth);
+                            if obj.type == '.'
+                                p.Marker = '.';
+                            end
                         end
 
                     case 'G_SS' %------------------------------------------

@@ -22,7 +22,7 @@ TR = 35;
 % Create diagram object
 % This object will contain all the information
 % All rf, gradient, adc objects are also objects, contained in a diagram
-DIAGRAM = mrisd.diagram('se_epi_diffusion_3D');
+DIAGRAM = mrisd.diagram('pgse_epi_diffusion_2D');
 
 
 %% Create each graphic element and set their paramters except position in time
@@ -133,5 +133,5 @@ annot_TR.set_onset_and_duration(RF_090.middle, TR);
 DIAGRAM.Draw();
 
 % save the fig :
-% DIAGRAM.save_fig('diagram_spin_echo.png')
-% DIAGRAM.save_fig('diagram_spin_echo.svg')
+% DIAGRAM.save_fig('diagram_pgse_epi_diffusion_2D.png')
+% DIAGRAM.save_fig('diagram_pgse_epi_diffusion_2D.svg')
