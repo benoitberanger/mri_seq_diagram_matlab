@@ -25,48 +25,32 @@ DIAGRAM = mrisd.diagram('bSSFP');
 %% Create each graphic element and set their paramters except position in time
 
 % Create RF excitation
-RF            = DIAGRAM.add_rf_pulse('RF');
-RF.type = 'rect';
-RF.flip_angle = 90;
+RF = DIAGRAM.add_rf_pulse('RF').set_type('rect').set_flip_angle(90);
 
 % Create ADC
 ADC = DIAGRAM.add_adc('ADC');
 
 % Create 3D encoding Gradient "setter" & "rewider"
-G_3Dset = DIAGRAM.add_gradient_slice_selection('G_3Dset');
-G_3Dset.n_lines = 3;
-G_3Drew = DIAGRAM.add_gradient_slice_selection('G_3Drew');
-G_3Drew.n_lines = G_3Dset.n_lines;
-G_3Drew.magnitude = -1;
+G_3Dset = DIAGRAM.add_gradient_slice_selection('G_3Dset').set_n_lines(3);
+G_3Drew = DIAGRAM.add_gradient_slice_selection('G_3Drew').set_n_lines(G_3Dset.n_lines).set_magnitude(-1);
 
 % Create PhaseEncoding Gradient "setter" & "rewinder"
-G_PEset = DIAGRAM.add_gradient_phase_encoding('G_PEset');
-G_PEset.n_lines = 5;
-G_PErew = DIAGRAM.add_gradient_phase_encoding('G_PErew');
-G_PErew.n_lines = G_PEset.n_lines;
-G_PErew.magnitude = -1;
+G_PEset = DIAGRAM.add_gradient_phase_encoding('G_PEset').set_n_lines(5);
+G_PErew = DIAGRAM.add_gradient_phase_encoding('G_PErew').set_n_lines(G_PEset.n_lines).set_magnitude(-1);
 
 % Create ReadOut gradient "prephase"
-G_ROpre           = DIAGRAM.add_gradient_readout('G_ROpre');
-G_ROpre.magnitude = -1;
-G_ROrew           = DIAGRAM.add_gradient_readout('G_ROrew');
-G_ROrew.magnitude = -1;
+G_ROpre = DIAGRAM.add_gradient_readout('G_ROpre').set_magnitude(-1);
+G_ROrew = DIAGRAM.add_gradient_readout('G_ROrew').set_magnitude(-1);
 
 % Create ReadOut gradient for ADC
-G_ROadc      = DIAGRAM.add_gradient_readout('G_ROadc');
+G_ROadc = DIAGRAM.add_gradient_readout('G_ROadc');
 
 % Create Echo, that will be placed inside the ADC
-ECHO           = DIAGRAM.add_echo('ECHO');
-ECHO.asymmetry = 0.50; % default = 0.5 (middle), range from 0 to 1
+ECHO = DIAGRAM.add_echo('ECHO');
 
 annot_TE = DIAGRAM.add_annotation('TE');
-
-nextRF            = DIAGRAM.add_rf_pulse('nextRF');
-nextRF.type       = RF.type;
-nextRF.flip_angle = RF.flip_angle;
-nextRF.magnitude  = RF.magnitude;
-
-annot_TR     = DIAGRAM.add_annotation('TR');
+nextRF = DIAGRAM.add_rf_pulse('nextRF').set_type(RF.type).set_flip_angle(RF.flip_angle).set_magnitude(RF.magnitude);
+annot_TR = DIAGRAM.add_annotation('TR');
 
 
 %% Timings
@@ -86,36 +70,25 @@ annot_TR     = DIAGRAM.add_annotation('TR');
 % Place the main objects, used to define TE, TE/2, ...
 
 RF.set_as_initial_element(pulse_dur); % set duration(use input argument), .onset = 0, ...
-
-ADC.duration = grad_dur;
-ADC.set_middle_using_TRTE(RF.middle + TE);
+ADC.set_duration(grad_dur).set_middle_using_TRTE(RF.middle + TE);
 ECHO.set_using_ADC(ADC);
 
 % Now place gradients
 
 G_ROadc.set_flattop_on_adc(ADC);
-G_ROpre.set_moment(G_ROadc.get_prephase_moment());
-G_ROpre.set_offset_at_elem_onset(G_ROadc);
-G_ROrew.set_moment(G_ROadc.get_prephase_moment());
-G_ROrew.set_onset_at_elem_offset(G_ROadc);
+G_ROpre.set_moment(G_ROadc.get_prephase_moment()).set_offset_at_elem_onset(G_ROadc);
+G_ROrew.set_moment(G_ROadc.get_prephase_moment()).set_onset_at_elem_offset(G_ROadc);
 
-G_PEset.set_total_duration(grad_dur);
-G_PEset.set_offset_at_elem_offset(G_ROpre);
-G_PErew.set_total_duration(grad_dur);
-G_PErew.set_onset_at_elem_onset(G_ROrew);
+G_PEset.set_total_duration(grad_dur).set_offset_at_elem_offset(G_ROpre);
+G_PErew.set_total_duration(grad_dur).set_onset_at_elem_onset(G_ROrew);
 
-G_3Dset.set_total_duration(grad_dur);
-G_3Dset.set_offset_at_elem_offset(G_ROpre);
-G_3Drew.set_total_duration(grad_dur);
-G_3Drew.set_onset_at_elem_onset(G_ROrew);
-
-annot_TE.set_onset_and_duration(RF.middle, TE  );
+G_3Dset.set_total_duration(grad_dur).set_offset_at_elem_offset(G_ROpre);
+G_3Drew.set_total_duration(grad_dur).set_onset_at_elem_onset(G_ROrew);
 
 % for TR visualization :
 
-nextRF.duration = RF.duration;
-nextRF.set_middle_using_TRTE(RF.middle + TR);
-
+annot_TE.set_onset_and_duration(RF.middle, TE);
+nextRF.set_duration(RF.duration).set_middle_using_TRTE(RF.middle + TR);
 annot_TR.set_onset_and_duration(RF.middle, TR);
 
 

@@ -25,8 +25,7 @@ DIAGRAM = mrisd.diagram('bSSFP');
 %% Create each graphic element and set their paramters except position in time
 
 % Create RF excitation
-RF            = DIAGRAM.add_rf_pulse('RF');
-RF.flip_angle = 90;
+RF = DIAGRAM.add_rf_pulse('RF').set_flip_angle(90);
 
 % Create ADC
 ADC = DIAGRAM.add_adc('ADC');
@@ -35,44 +34,32 @@ ADC = DIAGRAM.add_adc('ADC');
 G_SSset = DIAGRAM.add_gradient_slice_selection('G_SSset');
 
 % Create SliceSelective Gradient "rewinder"
-G_SSpre           = DIAGRAM.add_gradient_slice_selection('G_SSpre');
-G_SSpre.magnitude = -1;
-G_SSrew           = DIAGRAM.add_gradient_slice_selection('G_SSrew');
-G_SSrew.magnitude = -1;
+G_SSpre = DIAGRAM.add_gradient_slice_selection('G_SSpre').set_magnitude(-1);
+G_SSrew = DIAGRAM.add_gradient_slice_selection('G_SSrew').set_magnitude(-1);
 
 % Create PhaseEncoding Gradient "setter" & "rewinder"
-G_PEset = DIAGRAM.add_gradient_phase_encoding('G_PEset');
-G_PEset.n_lines = 5;
-G_PErew = DIAGRAM.add_gradient_phase_encoding('G_PErew');
-G_PErew.n_lines = G_PEset.n_lines;
-G_PErew.magnitude = -1;
+G_PEset = DIAGRAM.add_gradient_phase_encoding('G_PEset').set_n_lines(5);
+G_PErew = DIAGRAM.add_gradient_phase_encoding('G_PErew').set_n_lines(G_PEset.n_lines).set_magnitude(-1);
 
 % Create ReadOut gradient "prephase"
-G_ROpre           = DIAGRAM.add_gradient_readout('G_ROpre');
-G_ROpre.magnitude = -1;
-G_ROrew           = DIAGRAM.add_gradient_readout('G_ROrew');
-G_ROrew.magnitude = -1;
+G_ROpre = DIAGRAM.add_gradient_readout('G_ROpre').set_magnitude(-1);
+G_ROrew = DIAGRAM.add_gradient_readout('G_ROrew').set_magnitude(-1);
 
 % Create ReadOut gradient for ADC
-G_ROadc      = DIAGRAM.add_gradient_readout('G_ROadc');
+G_ROadc = DIAGRAM.add_gradient_readout('G_ROadc');
 
 % Create Echo, that will be placed inside the ADC
-ECHO           = DIAGRAM.add_echo('ECHO');
-ECHO.asymmetry = 0.50; % default = 0.5 (middle), range from 0 to 1
+ECHO           = DIAGRAM.add_echo('ECHO').set_asymmetry(0.5); % default = 0.5 (middle), range from 0 to 1
 
 annot_TE = DIAGRAM.add_annotation('TE');
 
-nextRF            = DIAGRAM.add_rf_pulse('nextRF');
-nextRF.flip_angle = RF.flip_angle;
-nextRF.magnitude  = RF.magnitude;
+nextRF = DIAGRAM.add_rf_pulse('nextRF').set_flip_angle(RF.flip_angle).set_magnitude(RF.magnitude);
 
 nextGSSset           = DIAGRAM.add_gradient_slice_selection('nextGSSset');
-nextGSSpre           = DIAGRAM.add_gradient_slice_selection('nextGSSpre');
-nextGSSpre.magnitude = -1;
-nextGSSrew           = DIAGRAM.add_gradient_slice_selection('nextGSSrew');
-nextGSSrew.magnitude = -1;
+nextGSSpre           = DIAGRAM.add_gradient_slice_selection('nextGSSpre').set_magnitude(-1);
+nextGSSrew           = DIAGRAM.add_gradient_slice_selection('nextGSSrew').set_magnitude(-1);
 
-annot_TR     = DIAGRAM.add_annotation('TR');
+annot_TR = DIAGRAM.add_annotation('TR');
 
 
 %% Timings
@@ -93,43 +80,33 @@ annot_TR     = DIAGRAM.add_annotation('TR');
 
 RF.set_as_initial_element(pulse_dur); % set duration(use input argument), .onset = 0, ...
 
-ADC.duration = grad_dur;
-ADC.set_middle_using_TRTE(RF.middle + TE);
+ADC.set_duration(grad_dur).set_middle_using_TRTE(RF.middle + TE);
 ECHO.set_using_ADC(ADC);
 
 % Now place gradients
 
 G_SSset.set_flattop_on_rf(RF); % will set all timings
 
-G_SSrew.set_moment(G_SSset.get_rewind_moment()); % will set all .dur*, but no .onset or .offset
-G_SSrew.set_onset_at_elem_offset(G_SSset);
-G_SSpre.set_moment(G_SSset.get_rewind_moment()); % will set all .dur*, but no .onset or .offset
-G_SSpre.set_offset_at_elem_onset(G_SSset);
+G_SSrew.set_moment(G_SSset.get_rewind_moment()).set_onset_at_elem_offset(G_SSset);
+G_SSpre.set_moment(G_SSset.get_rewind_moment()).set_offset_at_elem_onset(G_SSset);
 
 G_ROadc.set_flattop_on_adc(ADC);
-G_ROpre.set_moment(G_ROadc.get_prephase_moment());
-G_ROpre.set_onset_at_elem_offset(G_ROadc);
-G_ROrew.set_moment(G_ROadc.get_prephase_moment());
-G_ROrew.set_offset_at_elem_onset(G_ROadc);
+G_ROpre.set_moment(G_ROadc.get_prephase_moment()).set_onset_at_elem_offset(G_ROadc);
+G_ROrew.set_moment(G_ROadc.get_prephase_moment()).set_offset_at_elem_onset(G_ROadc);
 
-G_PEset.set_total_duration(grad_dur);
-G_PEset.set_onset_at_elem_offset(G_SSrew);
+G_PEset.set_total_duration(grad_dur).set_onset_at_elem_offset(G_SSrew);
 
 annot_TE.set_onset_and_duration(RF.middle, TE  );
 
 % for TR visualization :
 
-nextRF.duration = RF.duration;
-nextRF.set_middle_using_TRTE(RF.middle + TR);
+nextRF.set_duration(RF.duration).set_middle_using_TRTE(RF.middle + TR);
 
 nextGSSset.set_flattop_on_rf(nextRF);
-nextGSSpre.set_moment(G_SSset.get_rewind_moment());
-nextGSSpre.set_offset_at_elem_onset(nextGSSset);
-nextGSSrew.set_moment(G_SSset.get_rewind_moment());
-nextGSSrew.set_onset_at_elem_offset(nextGSSset);
+nextGSSpre.set_moment(G_SSset.get_rewind_moment()).set_offset_at_elem_onset(nextGSSset);
+nextGSSrew.set_moment(G_SSset.get_rewind_moment()).set_onset_at_elem_offset(nextGSSset);
 
-G_PErew.set_total_duration(grad_dur);
-G_PErew.set_offset_at_elem_onset(nextGSSpre);
+G_PErew.set_total_duration(grad_dur).set_offset_at_elem_onset(nextGSSpre);
 
 annot_TR.set_onset_and_duration(RF.middle, TR);
 
