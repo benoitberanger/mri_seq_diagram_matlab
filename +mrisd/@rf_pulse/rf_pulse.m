@@ -14,12 +14,28 @@ classdef rf_pulse < mrisd.element
 
     methods (Access = public)
 
-        function set_onset_at_grad_flattop( self, gradient )
+        function self = set_onset_at_grad_flattop( self, gradient )
             self.onset  = gradient.onset + gradient.dur_ramp_up;
             self.offset = self.onset + self.duration;
             self.middle = self.onset + self.duration/2;
         end % function
+        
+        function self = set_type(self, value)
+            self.type = value;
+        end % function
+        
+        function self = set_flip_angle(self, value)
+            self.flip_angle = value;
+        end % function
 
+        function self = set_n_lob(self, value)
+            self.n_lob = value;
+        end % function
+        
+        function self = set_n_points(self, value)
+            self.n_points = value;
+        end % function
+        
     end % methods
 
 end % classdef

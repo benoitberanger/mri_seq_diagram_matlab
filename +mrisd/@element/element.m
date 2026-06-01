@@ -28,9 +28,13 @@ classdef (Abstract) element < handle
     
     
     methods (Access = public)
+        %------------------------------------------------------------------
+        function self = set_duration(self, value)
+            self.duration = value;
+        end
         
         %------------------------------------------------------------------
-        function set_as_initial_element( self, duration )
+        function self = set_as_initial_element( self, duration )
             if nargin > 1
                 self.duration = duration;
             end
@@ -41,42 +45,42 @@ classdef (Abstract) element < handle
         end % function
         
         %------------------------------------------------------------------
-        function set_onset_at_elem_offset( self, elem )
+        function self = set_onset_at_elem_offset( self, elem )
             self.onset  = elem.offset;
             self.offset = self.onset + self.duration;
             self.middle = self.onset + self.duration/2;
         end % function
         
         %------------------------------------------------------------------
-        function set_onset_at_elem_onset( self, elem )
+        function self = set_onset_at_elem_onset( self, elem )
             self.onset  = elem.onset;
             self.offset = self.onset + self.duration;
             self.middle = self.onset + self.duration/2;
         end % function
         
         %------------------------------------------------------------------
-        function set_offset_at_elem_offset( self, elem )
+        function self = set_offset_at_elem_offset( self, elem )
             self.offset = elem.offset;
             self.onset  = self.offset - self.duration;
             self.middle = self.offset - self.duration/2;
         end % function
         
         %------------------------------------------------------------------
-        function set_offset_at_elem_onset( self, elem )
+        function self = set_offset_at_elem_onset( self, elem )
             self.offset = elem.onset;
             self.onset  = self.offset - self.duration;
             self.middle = self.offset - self.duration/2;
         end % function
         
         %------------------------------------------------------------------
-        function set_middle_using_TRTE(self, TRTE)
+        function self = set_middle_using_TRTE(self, TRTE)
             self.middle = TRTE;
             self.onset  = TRTE - self.duration/2;
             self.offset = TRTE + self.duration/2;
         end
         
         %------------------------------------------------------------------
-        function set_onset_and_duration(self, onset, duration)
+        function self = set_onset_and_duration(self, onset, duration)
             self.onset    = onset;
             self.duration = duration;
             self.offset   = onset + duration;
@@ -89,6 +93,16 @@ classdef (Abstract) element < handle
             if nargin > 1
                 new.name = name;
             end
+        end
+        
+        %------------------------------------------------------------------
+        function self = set_magnitude(self, value)
+            self.magnitude = value;
+        end
+        
+        %------------------------------------------------------------------
+        function self = set_color(self, value)
+            self.color = value;
         end
         
     end % methods

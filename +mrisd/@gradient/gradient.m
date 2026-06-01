@@ -7,21 +7,22 @@ classdef gradient < mrisd.element
         dur_ramp_down double
 
         % visual
-        color                = 'black' % can be char or a vect3
-        n_lines       double = 1       % 1 will use the color field, 2+ will be a rainbow
+        color                 = 'black' % can be char or a vect3
+        n_lines       double  = 1       % 1 will use the color field, 2+ will be a rainbow
+        shuffle_lines logical = false
 
     end % properties
 
     methods (Access = public)
 
-        function set_total_duration( self, total_duration )
+        function self = set_total_duration( self, total_duration )
             self.duration      = total_duration;
             self.dur_ramp_up   = total_duration * 0.125;
             self.dur_flattop   = total_duration * 0.750;
             self.dur_ramp_down = total_duration * 0.125;
         end % function
 
-        function set_flattop_on_rf( self, rf_obj, dur_ramp_up, dur_ramp_down )
+        function self = set_flattop_on_rf( self, rf_obj, dur_ramp_up, dur_ramp_down )
             self.dur_flattop = rf_obj.duration;
             if nargin < 3
                 self.dur_ramp_up   = rf_obj.duration/4;
@@ -40,7 +41,7 @@ classdef gradient < mrisd.element
             self.middle   = self.onset + self.dur_ramp_up + self.dur_flattop/2;
         end
 
-        function set_flattop_on_adc( self, adc_obj, dur_ramp_up, dur_ramp_down )
+        function self = set_flattop_on_adc( self, adc_obj, dur_ramp_up, dur_ramp_down )
             self.dur_flattop = adc_obj.duration;
             if nargin < 3
                 self.dur_ramp_up   = adc_obj.duration/4;
@@ -71,12 +72,16 @@ classdef gradient < mrisd.element
             moment = self.get_prephase_moment() + self.get_rewind_moment();
         end % fcn
 
-        function set_moment(self, moment)
+        function self = set_moment(self, moment)
             m = abs(moment)/abs(self.magnitude);
             self.dur_ramp_up   = m*2 * 0.125;
             self.dur_flattop   = m   * 0.750;
             self.dur_ramp_down = m*2 * 0.125;
             self.duration = self.dur_ramp_up + self.dur_flattop + self.dur_ramp_down;
+        end % fcn
+        
+        function self = set_n_lines(self, value)
+            self.n_lines = value;
         end % fcn
 
     end % methods

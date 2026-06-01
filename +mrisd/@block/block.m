@@ -7,8 +7,8 @@ classdef block < mrisd.element
 
         % block stuff
         epi      struct = struct('n_pe'   , 9);
-        diff     struct = struct('n_pe'   , 9, 'n_diff', 16);
-        rf_pulse struct = struct('n_pulse', 3, 'n_dot' ,  3);
+        diff     struct = struct('n_pe'   , 9, 'n_diff', 6);
+        rf_pulse struct = struct('n_pulse', 3, 'n_dot' , 3);
 
     end % properties
 
@@ -20,7 +20,7 @@ classdef block < mrisd.element
 
     methods (Access = public)
 
-        function update_block_elements(self)
+        function self = update_block_elements(self)
             switch self.type
                 case mrisd.block_type.epi
                     self.update_epi_elements();
@@ -31,7 +31,7 @@ classdef block < mrisd.element
             end
         end % function
 
-        function generate_block(self)
+        function self = generate_block(self)
             switch self.type
                 case mrisd.block_type.epi
                     self.generate_epi_block();
@@ -88,6 +88,9 @@ classdef block < mrisd.element
             GX.n_lines = self.diff.n_diff;
             GY.n_lines = self.diff.n_diff;
             GZ.n_lines = self.diff.n_diff;
+            GX.shuffle_lines = true;
+            GY.shuffle_lines = true;
+            GZ.shuffle_lines = true;
         end % function
 
         %------------------------------------------------------------------

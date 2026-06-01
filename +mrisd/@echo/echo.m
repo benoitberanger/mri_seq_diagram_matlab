@@ -14,11 +14,24 @@ classdef echo < mrisd.element
     
     methods (Access = public)
         
-        function set_using_ADC(self, ADC)
+        function self = set_using_ADC(self, ADC)
             self.duration = ADC.duration;
             self.onset    = ADC.onset;
             self.middle   = ADC.middle;
             self.offset   = ADC.offset;
+        end
+        
+        function self = set_asymmetry(self, value)
+            self.asymmetry = value;
+        end
+        function self = set_n_lob(self, value)
+            self.n_lob = value;
+        end
+        function self = set_n_points(self, value)
+            self.n_points = value;
+        end
+        function self = set_lob_decay(self, value)
+            self.lob_decay = value;
         end
         
     end % methods
