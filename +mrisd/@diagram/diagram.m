@@ -19,7 +19,8 @@ classdef diagram < handle
         fig % pointer to the figure
         ax  % pointer to the axes array
 
-        channel_type cell = {'RF', 'G_SS', 'G_PE', 'G_RO', 'ADC', ''}
+        channel_id    cell = {'RF', 'G_SS'    , 'G_PE'    , 'G_RO'    , 'ADC', ''}
+        channel_label cell = {'RF', 'G$_{SS}$', 'G$_{PE}$', 'G$_{RO}$', 'ADC', ''}
 
     end % properties
 
@@ -30,6 +31,10 @@ classdef diagram < handle
         function self = diagram(name)
             if nargin > 0
                 self.name = name;
+            end
+            % make all channel labels BOLD (text and maths)
+            for c = 1 : length(self.channel_id)
+                self.channel_label{c} = [ '\boldmath{\textbf{' self.channel_label{c} '}}' ];
             end
         end % function
 
@@ -111,7 +116,7 @@ classdef diagram < handle
             end
             self.fig.Color = [1 1 1]; % white background
 
-            nChan = length(self.channel_type);
+            nChan = length(self.channel_id);
             y_space = 1/nChan;
 
             % set axes, from bottom to top
@@ -126,13 +131,36 @@ classdef diagram < handle
                 %                      x    y                      w    h
                 ax(a).InnerPosition = [0.05 (nChan-a)*y_space+0.01 0.94 y_space*0.90];
 
-                if ~strcmp( self.channel_type{a} , '' )
+                if ~strcmp( self.channel_id{a} , '' )
                     plot(ax(a), [self.t_min self.t_max], [0 0], 'Color', self.color_midline, 'LineWidth',self.linewidth)
                 end
 
                 % seperate objects & plot curves
-                switch self.channel_type{a}
+                switch self.channel_id{a}
 
+                    case ''% annotations ----------------------------------
+
+                        is_obj = cellfun(@(x) isa(x,'mrisd.annotation'), self.element_array);
+                        where_obj = find(is_obj);
+                        where_obj = fliplr(where_obj);
+
+                        spacing = 1/(numel(where_obj)+1);
+
+                        for i = 1 : numel(where_obj)
+                            obj = self.element_array{where_obj(i)};
+
+                            x1 = self.get_absolute_fig_pos_x(ax(a), obj.onset );
+                            x2 = self.get_absolute_fig_pos_x(ax(a), obj.offset);
+                            y1 = ax(a).Position(2) + ax(a).Position(4)*spacing*i;
+                            y2 = y1;
+
+                            annotation(self.fig,'doublearrow', [x1 x2], [y1 y2],'Color',obj.color.arrow)
+                            annotation(self.fig,'textbox', [x1+(x2-x1)/2 y1 0 0], 'String', ['\boldmath{\textbf{' obj.name '}}'],...
+                                'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', ...
+                                'Interpreter', 'latex', 'FontSize', self.fontsize*1.5)
+                            annotation(self.fig,'line', [x1 x1], [y1 1], 'LineStyle','-','Color',obj.color.vbar)
+                            annotation(self.fig,'line', [x2 x2], [y1 1], 'LineStyle','-','Color',obj.color.vbar)
+                        end
 
                     case 'RF' %--------------------------------------------
 
@@ -238,36 +266,11 @@ classdef diagram < handle
                                 'Color',obj.color, 'LineWidth',self.linewidth)
                         end
 
-                    case ''% annotations ----------------------------------
-
-                        is_obj = cellfun(@(x) isa(x,'mrisd.annotation'), self.element_array);
-                        where_obj = find(is_obj);
-                        where_obj = fliplr(where_obj);
-
-                        spacing = 1/(numel(where_obj)+1);
-
-                        for i = 1 : numel(where_obj)
-                            obj = self.element_array{where_obj(i)};
-
-                            x1 = self.get_absolute_fig_pos_x(ax(a), obj.onset );
-                            x2 = self.get_absolute_fig_pos_x(ax(a), obj.offset);
-                            y1 = ax(a).Position(2) + ax(a).Position(4)*spacing*i;
-                            y2 = y1;
-
-                            annotation(self.fig,'doublearrow', [x1 x2], [y1 y2],'Color',obj.color.arrow)
-                            annotation(self.fig,'textbox', [x1+(x2-x1)/2 y1 0 0], 'String', obj.name,...
-                                'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', 'Interpreter', 'none', ...
-                                'FontSize', self.fontsize*1.5, 'FontWeight','bold')
-                            annotation(self.fig,'line', [x1 x1], [y1 1], 'LineStyle','-','Color',obj.color.vbar)
-                            annotation(self.fig,'line', [x2 x2], [y1 1], 'LineStyle','-','Color',obj.color.vbar)
-                        end
-
-
                 end % switch
 
                 % make visal ajusments so each axes looks cleaner
-                ax(a).YLabel.Interpreter = 'none';
-                ax(a).YLabel.String      = self.channel_type{a};
+                ax(a).YLabel.Interpreter = 'Latex';
+                ax(a).YLabel.String      = self.channel_label{a};
                 ax(a).XAxis.Color        = ax(a).Parent.Color;
                 ax(a).YAxis.Color        = ax(a).Parent.Color;
                 ax(a).YLabel.Color       = [0 0 0];
@@ -277,6 +280,7 @@ classdef diagram < handle
                 ax(a).FontWeight         = 'bold';
                 ax(a).XTick              = [];
                 ax(a).YTick              = [];
+
             end % for
 
             linkaxes(ax,'x')
@@ -344,6 +348,15 @@ classdef diagram < handle
 
                     % specific color managment, we use jet (from blue to red) to show early vs late phase encoding lines
                     colors = jet(2*obj.n_lines+1);
+
+                    if obj.shuffle_lines
+                        if contains(obj.name,'block_diff_L')
+                            shuffled_colors = colors(randperm(size(colors,1)),:);
+                            colors = shuffled_colors;
+                        elseif contains(obj.name,'block_diff_R')
+                            colors = shuffled_colors;
+                        end
+                    end
 
                     if sign(obj.magnitude) == -1 % reverse order when magnitude is negative
                         colors = flipud(colors);
