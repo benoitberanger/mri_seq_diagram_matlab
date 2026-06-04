@@ -5,11 +5,13 @@ classdef gradient < mrisd.element
         dur_ramp_up   double
         dur_flattop   double
         dur_ramp_down double
+        shape         char   {mustBeMember(shape,{'pulsed','oscillating'})} = 'pulsed'
 
         % visual
         color                 = 'black' % can be char or a vect3
         n_lines       double  = 1       % 1 will use the color field, 2+ will be a rainbow
         shuffle_lines logical = false
+        n_points      double  = 100     % for the oscillating gradients
 
     end % properties
 
@@ -79,9 +81,17 @@ classdef gradient < mrisd.element
             self.dur_ramp_down = m*2 * 0.125;
             self.duration = self.dur_ramp_up + self.dur_flattop + self.dur_ramp_down;
         end % fcn
-        
+
         function self = set_n_lines(self, value)
             self.n_lines = value;
+        end % fcn
+
+        function self = set_shape(self, value)
+            self.shape = value;
+        end % fcn
+
+        function self = set_n_points(self, value)
+            self.n_points = value;
         end % fcn
 
     end % methods

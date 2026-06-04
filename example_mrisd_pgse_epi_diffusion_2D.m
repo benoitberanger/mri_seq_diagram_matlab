@@ -44,8 +44,8 @@ G_SS090rew = DIAGRAM.add_gradient_slice_selection('G_SS090rew').set_magnitude(-1
 G_SS180set = DIAGRAM.add_gradient_slice_selection('G_SS180set');
 
 % Create diffusion gradients using block
-block_diff_L = DIAGRAM.add_block_diff('block_diff_L').generate_block();
-block_diff_R = DIAGRAM.add_block_diff('block_diff_R').generate_block();
+block_diff_L = DIAGRAM.add_block_diff_pgse('block_diff_L').generate_block();
+block_diff_R = DIAGRAM.add_block_diff_pgse('block_diff_R').generate_block();
 annot_delta = DIAGRAM.add_annotation('$\delta$');
 DIAGRAM.add_annotation(' ').make_empty();
 annot_DELTA = DIAGRAM.add_annotation('$\Delta$');

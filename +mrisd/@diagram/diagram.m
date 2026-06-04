@@ -62,9 +62,13 @@ classdef diagram < handle
             obj      = self.add_block('mrisd.block', name);
             obj.type = mrisd.block_type.epi;
         end % function
-        function obj = add_block_diff(self, name)
+        function obj = add_block_diff_pgse(self, name)
             obj      = self.add_block('mrisd.block', name);
-            obj.type = mrisd.block_type.diff;
+            obj.type = mrisd.block_type.diff_pgse;
+        end % function
+        function obj = add_block_diff_ogse(self, name)
+            obj      = self.add_block('mrisd.block', name);
+            obj.type = mrisd.block_type.diff_ogse;
         end % function
         function obj = add_block_rf_pulse(self, name)
             obj      = self.add_block('mrisd.block', name);
@@ -344,7 +348,63 @@ classdef diagram < handle
             for i = 1 : numel(where_obj)
                 obj = self.element_array{where_obj(i)};
 
+                if 0
+                    if obj.n_lines > 1
+
+                        % specific color managment, we use jet (from blue to red) to show early vs late phase encoding lines
+                        colors = jet(2*obj.n_lines+1);
+
+                        if obj.shuffle_lines
+                            if contains(obj.name,'block_diff_L')
+                                shuffled_colors = colors(randperm(size(colors,1)),:);
+                                colors = shuffled_colors;
+                            elseif contains(obj.name,'block_diff_R')
+                                colors = shuffled_colors;
+                            end
+                        end
+
+                        if sign(obj.magnitude) == -1 % reverse order when magnitude is negative
+                            colors = flipud(colors);
+                        end
+
+                        count = 0;
+                        for line = -obj.n_lines : obj.n_lines
+                            count = count + 1;
+                            %                         switch obj.shape
+                            %                             case 'pulsed'
+                            %                             case 'oscillating'
+                            %                         end
+                            plot( ax, ...
+                                [obj.onset  obj.onset+obj.dur_ramp_up  obj.onset+obj.dur_ramp_up+obj.dur_flattop  obj.offset]                         , ...
+                                [0          obj.magnitude              obj.magnitude                              0         ] * (line/obj.n_lines), ...
+                                'Color',colors(count,:), 'LineWidth',self.linewidth)
+                        end
+                        if sign(obj.magnitude) == 1
+                            y_arraow = +[ax.Position(2)                   ax.Position(2)+ax.Position(4)]*obj.magnitude;
+                        else
+                            y_arraow = -[ax.Position(2)+ax.Position(4) ax.Position(2)                  ]*obj.magnitude;
+                        end
+                        annotation(self.fig,'arrow', [1 1]*self.get_absolute_fig_pos_x(ax, obj.onset), y_arraow)
+
+                    else
+
+                        plot( ax, ...
+                            [obj.onset  obj.onset+obj.dur_ramp_up  obj.onset+obj.dur_ramp_up+obj.dur_flattop  obj.offset] , ...
+                            [0          obj.magnitude              obj.magnitude                              0         ], ...
+                            'Color',obj.color, 'LineWidth',self.linewidth)
+
+                    end
+                end
+
                 if obj.n_lines > 1
+
+                    % arrow
+                    if sign(obj.magnitude) == 1
+                        y_arraow = +[ax.Position(2)                ax.Position(2)+ax.Position(4)]*obj.magnitude;
+                    else
+                        y_arraow = -[ax.Position(2)+ax.Position(4) ax.Position(2)               ]*obj.magnitude;
+                    end
+                    annotation(self.fig,'arrow', [1 1]*self.get_absolute_fig_pos_x(ax, obj.onset), y_arraow)
 
                     % specific color managment, we use jet (from blue to red) to show early vs late phase encoding lines
                     colors = jet(2*obj.n_lines+1);
@@ -352,40 +412,40 @@ classdef diagram < handle
                     if obj.shuffle_lines
                         if contains(obj.name,'block_diff_L')
                             shuffled_colors = colors(randperm(size(colors,1)),:);
-                            colors = shuffled_colors;
-                        elseif contains(obj.name,'block_diff_R')
-                            colors = shuffled_colors;
                         end
+                        colors = shuffled_colors;
                     end
 
                     if sign(obj.magnitude) == -1 % reverse order when magnitude is negative
                         colors = flipud(colors);
                     end
 
-                    count = 0;
-                    for line = -obj.n_lines : obj.n_lines
-                        count = count + 1;
-                        plot( ax, ...
-                            [obj.onset  obj.onset+obj.dur_ramp_up  obj.onset+obj.dur_ramp_up+obj.dur_flattop  obj.offset]                         , ...
-                            [0          obj.magnitude              obj.magnitude                              0         ] * (line/obj.n_lines), ...
-                            'Color',colors(count,:), 'LineWidth',self.linewidth)
-                    end
-                    if sign(obj.magnitude) == 1
-                        y_arraow = +[ax.Position(2)                   ax.Position(2)+ax.Position(4)]*obj.magnitude;
-                    else
-                        y_arraow = -[ax.Position(2)+ax.Position(4) ax.Position(2)                  ]*obj.magnitude;
-                    end
-                    annotation(self.fig,'arrow', [1 1]*self.get_absolute_fig_pos_x(ax, obj.onset), y_arraow)
-
+                    lines_to_draw = -obj.n_lines : obj.n_lines;
                 else
-
-                    plot( ax, ...
-                        [obj.onset  obj.onset+obj.dur_ramp_up  obj.onset+obj.dur_ramp_up+obj.dur_flattop  obj.offset] , ...
-                        [0          obj.magnitude              obj.magnitude                              0         ], ...
-                        'Color',obj.color, 'LineWidth',self.linewidth)
-
+                    colors = obj.color;
+                    lines_to_draw = 1;
                 end
-            end
+
+                count = 0;
+                for line = lines_to_draw
+                    count = count + 1;
+                    switch obj.shape
+                        case 'pulsed'
+                            x_lob = [obj.onset  obj.onset+obj.dur_ramp_up  obj.onset+obj.dur_ramp_up+obj.dur_flattop  obj.offset];
+                            y_lob = [0          obj.magnitude              obj.magnitude                              0         ] * (line/obj.n_lines);
+                        case 'oscillating'
+                            x_lob = linspace(obj.onset, obj.offset, obj.n_points);
+                            t     = linspace( 0, 2*pi, obj.n_points);
+                            if ~contains(obj.name,'block_diff_L')
+                                t = fliplr(t);
+                            end
+                            y_lob = count/length(lines_to_draw) * sin(length(lines_to_draw)/count * t);
+                    end
+                    plot(ax, x_lob, y_lob,...
+                        'Color',colors(count,:), 'LineWidth',self.linewidth)
+                end
+
+            end % obj
 
         end % function
 

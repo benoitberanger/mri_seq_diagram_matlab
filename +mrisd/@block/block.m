@@ -7,7 +7,7 @@ classdef block < mrisd.element
 
         % block stuff
         epi      struct = struct('n_pe'   , 9);
-        diff     struct = struct('n_pe'   , 9, 'n_diff', 6);
+        diff     struct = struct('n_pe'   , 9, 'n_diff_pgse', 6, 'n_diff_ogse',2);
         rf_pulse struct = struct('n_pulse', 3, 'n_dot' , 3);
 
     end % properties
@@ -24,8 +24,10 @@ classdef block < mrisd.element
             switch self.type
                 case mrisd.block_type.epi
                     self.update_epi_elements();
-                case mrisd.block_type.diff
-                    self.update_diff_elements();
+                case mrisd.block_type.diff_pgse
+                    self.update_diff_pgse_elements();
+                case mrisd.block_type.diff_ogse
+                    self.update_diff_ogse_elements();
                 case mrisd.block_type.rf_pulse
                     self.update_rf_pulse_elements();
             end
@@ -35,8 +37,10 @@ classdef block < mrisd.element
             switch self.type
                 case mrisd.block_type.epi
                     self.generate_epi_block();
-                case mrisd.block_type.diff
-                    self.generate_diff_block();
+                case mrisd.block_type.diff_pgse
+                    self.generate_diff_pgse_block();
+                case mrisd.block_type.diff_ogse
+                    self.generate_diff_ogse_block();
                 case mrisd.block_type.rf_pulse
                     self.generate_rf_pulse_block();
             end
@@ -53,7 +57,9 @@ classdef block < mrisd.element
             switch value
                 case mrisd.block_type.epi
                     self.type = value;
-                case mrisd.block_type.diff
+                case mrisd.block_type.diff_pgse
+                    self.type = value;
+                case mrisd.block_type.diff_ogse
                     self.type = value;
                 case mrisd.block_type.rf_pulse
                     self.type = value;
@@ -67,15 +73,16 @@ classdef block < mrisd.element
     methods (Access = protected)
 
         %------------------------------------------------------------------
-        % block functions : diff
+        % block functions : diff_pgse
 
-        function generate_diff_block(self)
+        function generate_diff_pgse_block(self)
             self.add_gradient_slice_selection([self.name '::G_Z']);
             self.add_gradient_phase_encoding ([self.name '::G_Y']);
             self.add_gradient_readout        ([self.name '::G_X']);
+            % by default it is 'pulsed' gradients
         end % end
 
-        function update_diff_elements(self)
+        function update_diff_pgse_elements(self)
             GX = self.get_elem([self.name '::G_X']);
             GY = self.get_elem([self.name '::G_Y']);
             GZ = self.get_elem([self.name '::G_Z']);
@@ -85,9 +92,39 @@ classdef block < mrisd.element
             GX.set_onset_and_duration(self.onset, self.duration);
             GY.set_onset_and_duration(self.onset, self.duration);
             GZ.set_onset_and_duration(self.onset, self.duration);
-            GX.n_lines = self.diff.n_diff;
-            GY.n_lines = self.diff.n_diff;
-            GZ.n_lines = self.diff.n_diff;
+            GX.n_lines = self.diff.n_diff_pgse;
+            GY.n_lines = self.diff.n_diff_pgse;
+            GZ.n_lines = self.diff.n_diff_pgse;
+            GX.shuffle_lines = true;
+            GY.shuffle_lines = true;
+            GZ.shuffle_lines = true;
+        end % function
+
+        %------------------------------------------------------------------
+        % block functions : diff_ogse
+
+        function generate_diff_ogse_block(self)
+            GX = self.add_gradient_slice_selection([self.name '::G_Z']);
+            GY = self.add_gradient_phase_encoding ([self.name '::G_Y']);
+            GZ = self.add_gradient_readout        ([self.name '::G_X']);
+            GX.set_shape('oscillating');
+            GY.set_shape('oscillating');
+            GZ.set_shape('oscillating');
+        end % end
+
+        function update_diff_ogse_elements(self)
+            GX = self.get_elem([self.name '::G_X']);
+            GY = self.get_elem([self.name '::G_Y']);
+            GZ = self.get_elem([self.name '::G_Z']);
+            GX.set_total_duration(self.duration);
+            GY.set_total_duration(self.duration);
+            GZ.set_total_duration(self.duration);
+            GX.set_onset_and_duration(self.onset, self.duration);
+            GY.set_onset_and_duration(self.onset, self.duration);
+            GZ.set_onset_and_duration(self.onset, self.duration);
+            GX.n_lines = self.diff.n_diff_ogse;
+            GY.n_lines = self.diff.n_diff_ogse;
+            GZ.n_lines = self.diff.n_diff_ogse;
             GX.shuffle_lines = true;
             GY.shuffle_lines = true;
             GZ.shuffle_lines = true;
