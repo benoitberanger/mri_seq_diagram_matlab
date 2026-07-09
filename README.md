@@ -30,7 +30,7 @@ SliceSelection_Setter.set_flattop_on_rf(RF_90)
 
 SliceSelection_Rewinder.set_onset_at_elem_offset(SliceSelection_Setter);
 
-ADC.set_middle_using_TRTE(RF_090.middle + TE);
+ADC.set_middle(RF_090.middle + TE);
 ```
 
 A system of **block** allows easier drawing for repetitive patterns, such as **EPI**. See example bellow.
@@ -43,26 +43,23 @@ Most features are describes in the examples bellow.
 I found the "annotations" not very pleasing. For the moment, they are considered as objects, exactly just likes the other RF, gradient, ADC, elements. Maybe there is a better strategy... I'm opened to suggestions.
 
 ## TODO
-- add more methods for objects placement
-- change gradient objects behaviour : for the moment, there are by default defined using ratios between flattop and rampup/rampdown so they look like trapeze. An option to force flattop=0 and make them lool like triangles is to come.
-- better annotation system
-- more blocks (just EPI & diffusion for now)
-- different RF pulse shapes (just sinc for now)
-- draw a kind of rectangle arround a "block" (like EPI) to show it's a whole block
+- [x] add more methods for objects placement  
+- [ ] change gradient objects behaviour : for the moment, there are by default defined using ratios between flattop and rampup/rampdown so they look like trapeze. An option to force flattop=0 and make them lool like triangles is to come.  
+- [ ] better annotation system  
+- [x] more blocks (just EPI & diffusion for now)  
+- [x] different RF pulse shapes (just sinc for now)  
+- [ ] draw a kind of rectangle arround a "block" (like EPI) to show it's a whole block  
 
 # Examples
 
-## Spin echo
+## [Spin echo](example_mrisd_spin_echo.m)
+![Spin echo](example_figures/diagram_spin_echo.png)
 
-[example_mrisd_spin_echo.m](example_mrisd_spin_echo.m)  
-![example_figures/spin_echo.png](example_figures/spin_echo.png)  
+## [Multi-echo GRE EPI](example_mrisd_multiecho_gre_epi.m)
+![Multi-echo GRE EPI](example_figures/diagram_multiecho_gre_epi.png)
 
-
-## Gradient Echo EPI
-
-[example_mrisd_gre_epi.m](example_mrisd_gre_epi.m)  
-![example_figures/gre_epi.png](example_figures/gre_epi.png)  
-
+## [Snapshot CEST](example_mrisd_snapshot_CEST.m)
+![Snapshot CEST](example_figures/diagram_snapshot_CEST.png)
 
 # External dependency ?
 
