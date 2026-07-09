@@ -68,14 +68,14 @@ RF_alpha.set_as_initial_element(pulse_dur); % set duration(use input argument), 
 G_SSset.set_flattop_on_rf(RF_alpha); % will set all timings
 G_SSrew.set_moment(G_SSset.get_rewind_moment()).set_onset_at_elem_offset(G_SSset);
 
-block_EPI.set_duration(epi_block_duration).set_middle_using_TRTE(RF_alpha.middle + TE).update_block_elements();
+block_EPI.set_duration(epi_block_duration).set_middle(RF_alpha.middle + TE).update_block_elements();
 % blocks contains many elements, update_block_elements() method will compute timings in all of them
 
 annot_TE.set_onset_and_duration(RF_alpha.middle, TE);
 
 % for TR visualization :
 
-nextRF.set_duration(RF_alpha.duration).set_middle_using_TRTE(RF_alpha.middle + TR);
+nextRF.set_duration(RF_alpha.duration).set_middle(RF_alpha.middle + TR);
 nextGSS.set_flattop_on_rf(nextRF);
 annot_TR.set_onset_and_duration(RF_alpha.middle, TR);
 

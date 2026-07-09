@@ -76,8 +76,8 @@ annot_TR = DIAGRAM.add_annotation('TR');
 % Place the main objects, used to define TE, TE/2, ...
 
 RF_090.set_as_initial_element(pulse_dur); % set duration(use input argument), .onset = 0, ...
-RF_180.set_duration(pulse_dur).set_middle_using_TRTE(RF_090.middle + TE/2);
-ADC.set_duration(grad_dur).set_middle_using_TRTE(RF_090.middle + TE);
+RF_180.set_duration(pulse_dur).set_middle(RF_090.middle + TE/2);
+ADC.set_duration(grad_dur).set_middle(RF_090.middle + TE);
 ECHO.set_using_ADC(ADC);
 
 % Now place gradients
@@ -97,7 +97,7 @@ annot_TE.    set_onset_and_duration(RF_090.middle, TE  );
 
 % for TR visualization :
 
-nextRF.set_duration(RF_090.duration).set_middle_using_TRTE(RF_090.middle + TR);
+nextRF.set_duration(RF_090.duration).set_middle(RF_090.middle + TR);
 nextGSS.set_flattop_on_rf(nextRF);
 annot_TR.set_onset_and_duration(RF_090.middle, TR);
 

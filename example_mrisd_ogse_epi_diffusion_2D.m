@@ -81,7 +81,7 @@ annot_TR = DIAGRAM.add_annotation('TR');
 % Place the main objects, used to define TE, TE/2, ...
 
 RF_090.set_as_initial_element(pulse_dur); % set duration(use input argument), .onset = 0, ...
-RF_180.set_duration(pulse_dur).set_middle_using_TRTE(RF_090.middle + TE/2); % sets .middle, then the rest (onset/offset/duration)
+RF_180.set_duration(pulse_dur).set_middle(RF_090.middle + TE/2); % sets .middle, then the rest (onset/offset/duration)
 
 % Now place gradients
 
@@ -90,20 +90,20 @@ G_SS090rew.set_moment(G_SS090set.get_rewind_moment()).set_onset_at_elem_offset(G
 G_SS180set.set_flattop_on_rf(RF_180);
 
 % blocks contains many elements, update_block_elements() method will compute timings in all of them
-block_diff_L.set_duration(delta).set_middle_using_TRTE(RF_090.middle + TE/2 - DELTA/2).update_block_elements();
-block_diff_R.set_duration(delta).set_middle_using_TRTE(RF_090.middle + TE/2 + DELTA/2).update_block_elements();
+block_diff_L.set_duration(delta).set_middle(RF_090.middle + TE/2 - DELTA/2).update_block_elements();
+block_diff_R.set_duration(delta).set_middle(RF_090.middle + TE/2 + DELTA/2).update_block_elements();
 annot_delta.set_onset_and_duration(block_diff_L.onset, block_diff_L.duration);
 annot_DELTA.set_onset_and_duration(block_diff_L.onset, DELTA);
 
 block_EPI.duration = epi_block_duration;
-block_EPI.set_middle_using_TRTE(RF_090.middle + TE);
+block_EPI.set_middle(RF_090.middle + TE);
 block_EPI.update_block_elements(); % blocks contains many elements, this method will compute timings in all of them
 
 annot_halfTE.set_onset_and_duration(RF_090.middle, TE/2);
 annot_TE.    set_onset_and_duration(RF_090.middle, TE  );
 
 % for TR visualization :
-nextRF.set_duration(RF_090.duration).set_middle_using_TRTE(RF_090.middle + TR);
+nextRF.set_duration(RF_090.duration).set_middle(RF_090.middle + TR);
 nextGSS.set_flattop_on_rf(nextRF);
 annot_TR.set_onset_and_duration(RF_090.middle, TR);
 

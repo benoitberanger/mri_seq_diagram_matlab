@@ -84,16 +84,16 @@ G_SSset.set_flattop_on_rf(RF_alpha); % will set all timings
 G_SSrew.set_moment(G_SSset.get_rewind_moment()).set_onset_at_elem_offset(G_SSset);
 
 % blocks contains many elements, update_block_elements() method will compute timings in all of them
-block_EPI_1.set_duration(epi_block_duration).set_middle_using_TRTE(RF_alpha.middle + TE1).update_block_elements();
-block_EPI_2.set_duration(epi_block_duration).set_middle_using_TRTE(RF_alpha.middle + TE2).update_block_elements();
-block_EPI_3.set_duration(epi_block_duration).set_middle_using_TRTE(RF_alpha.middle + TE3).update_block_elements();
+block_EPI_1.set_duration(epi_block_duration).set_middle(RF_alpha.middle + TE1).update_block_elements();
+block_EPI_2.set_duration(epi_block_duration).set_middle(RF_alpha.middle + TE2).update_block_elements();
+block_EPI_3.set_duration(epi_block_duration).set_middle(RF_alpha.middle + TE3).update_block_elements();
 annot_TE_1.set_onset_and_duration(RF_alpha.middle, TE1);
 annot_TE_2.set_onset_and_duration(RF_alpha.middle, TE2);
 annot_TE_3.set_onset_and_duration(RF_alpha.middle, TE3);
 
 % for TR visualization :
 
-nextRF.set_duration(RF_alpha.duration).set_middle_using_TRTE(RF_alpha.middle + TR);
+nextRF.set_duration(RF_alpha.duration).set_middle(RF_alpha.middle + TR);
 nextGSS.set_flattop_on_rf(nextRF);
 annot_TR.set_onset_and_duration(RF_alpha.middle, TR);
 

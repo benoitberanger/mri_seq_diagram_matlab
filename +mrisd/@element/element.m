@@ -73,10 +73,10 @@ classdef (Abstract) element < handle
         end % function
         
         %------------------------------------------------------------------
-        function self = set_middle_using_TRTE(self, TRTE)
-            self.middle = TRTE;
-            self.onset  = TRTE - self.duration/2;
-            self.offset = TRTE + self.duration/2;
+        function self = set_middle(self, value)
+            self.middle = value;
+            self.onset  = value - self.duration/2;
+            self.offset = value + self.duration/2;
         end
         
         %------------------------------------------------------------------

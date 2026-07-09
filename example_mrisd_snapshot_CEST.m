@@ -95,13 +95,13 @@ annot_Tsat.set_onset_and_duration(block_RF.onset, block_RF.duration);
 G_SSset.set_total_duration(grad_dur).set_onset_at_elem_offset(Spoil_1);
 RF.set_duration(G_SSset.dur_flattop).set_onset_at_grad_flattop(G_SSset);
 
-ADC.set_duration(grad_dur).set_middle_using_TRTE(RF.middle + TE);
+ADC.set_duration(grad_dur).set_middle(RF.middle + TE);
 ECHO.set_using_ADC(ADC);
 annot_TE.set_onset_and_duration(RF.middle, TE);
 
 % for TR visualization :
 
-nextRF.set_duration(RF.duration).set_middle_using_TRTE(RF.middle + TR);
+nextRF.set_duration(RF.duration).set_middle(RF.middle + TR);
 nextGSS.set_flattop_on_rf(nextRF);
 annot_TR.set_onset_and_duration(RF.middle, TR);
 
@@ -118,7 +118,7 @@ G_PAset.set_total_duration(grad_dur).set_onset_at_elem_offset(G_SSrew);
 G_ROpre.set_moment(G_ROadc.get_prephase_moment()).set_offset_at_elem_onset(G_ROadc);
 G_Spoil.set_moment(G_ROadc.get_rewind_moment  ()).set_onset_at_elem_offset(G_ROadc);
 
-G_PErew.set_total_duration(grad_dur).set_middle_using_TRTE(G_Spoil.offset);
+G_PErew.set_total_duration(grad_dur).set_middle(G_Spoil.offset);
 G_PArew.set_total_duration(grad_dur).set_offset_at_elem_onset(nextGSS);
 
 
